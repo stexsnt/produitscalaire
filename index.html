@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Le Produit Scalaire — 1re Spécialité Mathématiques (Chapitre 7)</title>
+
+  <!-- Google Fonts : Space Grotesk (titres), Inter (corps), JetBrains Mono (code & mesures) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CDN pour un rendu mathématique éditorial -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="initKaTeX()"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#060b16',
+              900: '#0b1224',
+              850: '#111b33',
+              800: '#182544',
+            },
+            neon: {
+              cyan: '#06b6d4',
+              indigo: '#6366f1',
+              emerald: '#10b981',
+              coral: '#f43f5e',
+              amber: '#f59e0b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --grid-dot: rgba(99, 102, 241, 0.08);
+    }
+    .dark {
+      --grid-dot: rgba(56, 189, 248, 0.07);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-image:
+        linear-gradient(to right, var(--grid-dot) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-dot) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Transitions entre diapositives */
+    .slide {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .glass {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Curseurs personnalisés */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    .dark input[type="range"] {
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .dark input[type="range"]::-webkit-slider-thumb {
+      background: #22d3ee;
+      border-color: #0b1224;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Coloration syntaxique Python */
+    .py-kw  { color: #93c5fd; font-weight: 600; }
+    .py-fn  { color: #fcd34d; }
+    .py-num { color: #fda4af; }
+    .py-op  { color: #67e8f9; }
+    .py-com { color: #94a3b8; font-style: italic; }
+
+    /* KaTeX ajustements */
+    .katex { font-size: 1.03em; }
+    .katex-display { margin: 0.35em 0 !important; }
+
+    /* Scrollbar interne discrète */
+    .slide-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .slide-scroll::-webkit-scrollbar-track { background: transparent; }
+    .slide-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 h-screen flex flex-col overflow-hidden selection:bg-indigo-500/25 transition-colors duration-300">
+
+  <!-- ============================================================
+       EN-TÊTE FIXE & BARRE DE PROGRESSION ANIMÉE
+       ============================================================ -->
+  <header class="shrink-0 z-40 w-full bg-white/85 dark:bg-navy-900/85 glass border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="w-full h-1 bg-slate-200 dark:bg-slate-800">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-600 via-cyan-500 to-emerald-500 transition-all duration-300" style="width: 12.5%;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-600 to-cyan-500 text-white font-display font-bold text-xs flex items-center justify-center shadow-sm shrink-0">
+          u·v
+        </span>
+        <div class="truncate flex items-baseline gap-2">
+          <span class="font-display font-bold text-sm sm:text-base truncate">Le Produit Scalaire</span>
+          <span class="hidden md:inline text-slate-300 dark:text-slate-600">·</span>
+          <span id="headerSlideTitle" class="text-xs text-slate-500 dark:text-slate-400 truncate">1 / 8 — Accueil</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden lg:inline-flex items-center gap-1 text-[11px] font-mono text-slate-400 dark:text-slate-500 mr-2">
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">←</kbd>
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">→</kbd>
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Espace</kbd>
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">F</kbd>
+        </span>
+
+        <!-- Bascule Mode Clair / Sombre -->
+        <button id="themeToggle" type="button" title="Basculer mode clair / sombre"
+          class="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <!-- Plein écran -->
+        <button id="fullscreenBtn" type="button" title="Mode plein écran (F)"
+          class="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       CONTENEUR PRINCIPAL DES 8 DIAPOSITIVES (100vh sans débordement)
+       ============================================================ -->
+  <main class="flex-1 min-h-0 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col">
+
+    <!-- ==========================================================
+         SLIDE 1 — PAGE D'ACCUEIL (HERO SUBLIME)
+         ========================================================== -->
+    <section class="slide active relative flex-col justify-center w-full h-full rounded-3xl overflow-hidden bg-white/90 dark:bg-navy-900/90 border border-slate-200/90 dark:border-slate-800 shadow-2xl p-6 sm:p-10 lg:p-14 slide-scroll overflow-y-auto" data-title="Accueil">
+      <!-- Canvas d'ambiance : cône radar animé & deux vecteurs lumineux -->
+      <canvas id="heroRadarCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-80 dark:opacity-75"></canvas>
+
+      <div class="relative z-10 max-w-3xl space-y-6 my-auto">
+        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-400/30 text-indigo-700 dark:text-cyan-300 text-xs sm:text-sm font-semibold tracking-wide">
+          <span class="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
+          1re Spécialité Mathématiques • Chapitre 7
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.05]">
+          Le Produit
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-cyan-500 to-emerald-500 dark:from-indigo-400 dark:via-cyan-300 dark:to-emerald-400">
+            Scalaire
+          </span>
+        </h1>
+
+        <p class="text-base sm:text-xl text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+          Comment un moteur de jeu vidéo sait-il en une milliseconde si un garde vous repère… ou si un mur est éclairé ?
+        </p>
+
+        <!-- Badges des 4 expressions vues dans la séance -->
+        <div class="flex flex-wrap gap-2 pt-1">
+          <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-navy-850/90 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm">
+            1. Trigonométrique
+          </span>
+          <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-navy-850/90 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm">
+            2. Projeté orthogonal
+          </span>
+          <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-navy-850/90 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm">
+            3. Coordonnées
+          </span>
+          <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-navy-850/90 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm">
+            4. Normes
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <button onclick="goToSlide(1)" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-display font-semibold shadow-lg shadow-indigo-600/25 transition-all flex items-center gap-2 text-sm sm:text-base">
+            Lancer la présentation
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
+            Raccourcis : ← / → · Espace · F (plein écran)
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SLIDE 2 — LE DÉFI : JEU D'INFILTRATION (AVANT TOUTE FORMULE)
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full h-full slide-scroll overflow-y-auto py-1" data-title="Le défi : Jeu d'infiltration">
+      <div class="w-full space-y-4 my-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-semibold">Avant toute formule · Intuition</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">Le défi : Jeu d'infiltration</h2>
+          </div>
+          <button id="revealAllInfilBtn" onclick="toggleAllInfilCards()" class="px-4 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition-opacity self-start sm:self-auto">
+            Tout révéler
+          </button>
+        </div>
+
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 bg-white/80 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3">
+          Un garde $G$ regarde devant lui selon un vecteur $\vec{u}$. Le joueur $J$ est repéré par le vecteur $\vec{v} = \overrightarrow{GJ}$.
+          <strong class="text-slate-900 dark:text-white">Comment l'ordinateur tranche-t-il instantanément ?</strong>
+        </p>
+
+        <!-- 3 Cartes interactives cliquables -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Cas 1 : 45° -->
+          <div onclick="toggleInfilCard(this)" class="infil-card cursor-pointer rounded-2xl bg-white dark:bg-navy-900 border-2 border-slate-200 dark:border-slate-800 hover:border-rose-400/60 shadow-lg p-4 flex flex-col justify-between gap-3 transition-all" data-open="false">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Cas 1 · Angle aigu ($45^\circ$)</span>
+              <span class="text-[11px] text-slate-400">Cliquer</span>
+            </div>
+            <!-- SVG Cas 1 -->
+            <div class="w-full h-36 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center">
+              <svg viewBox="0 0 220 130" class="w-full h-full">
+                <!-- Cône de vision -->
+                <path d="M 60 95 L 185 35 A 135 135 0 0 1 185 125 Z" fill="#f43f5e" fill-opacity="0.12" />
+                <!-- Arc 45° -->
+                <path d="M 92 95 A 32 32 0 0 0 83 72" fill="none" stroke="#f43f5e" stroke-width="2" />
+                <text x="98" y="83" fill="#f43f5e" font-size="11" font-family="JetBrains Mono">45°</text>
+                <!-- Vecteur u -->
+                <line x1="60" y1="95" x2="175" y2="95" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" />
+                <polygon points="182,95 170,89 170,101" fill="#06b6d4" />
+                <text x="145" y="113" fill="#06b6d4" font-size="13" font-weight="bold">u</text>
+                <!-- Vecteur v -->
+                <line x1="60" y1="95" x2="132" y2="28" stroke="#f43f5e" stroke-width="3" stroke-linecap="round" />
+                <polygon points="138,23 125,26 133,35" fill="#f43f5e" />
+                <text x="92" y="45" fill="#f43f5e" font-size="13" font-weight="bold">v</text>
+                <!-- Points G et J -->
+                <circle cx="60" cy="95" r="5" class="fill-slate-900 dark:fill-white" />
+                <text x="45" y="100" class="fill-slate-800 dark:fill-slate-200" font-size="12" font-weight="bold">G</text>
+                <circle cx="138" cy="23" r="4.5" fill="#f43f5e" />
+                <text x="145" y="25" fill="#f43f5e" font-size="12" font-weight="bold">J</text>
+              </svg>
+            </div>
+            <div class="infil-question text-center py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-sm font-semibold text-slate-600 dark:text-slate-300">
+              Quel signe pour $\vec{u}\cdot\vec{v}$ ?
+            </div>
+            <div class="infil-answer hidden space-y-1.5 text-center py-2.5 px-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/40">
+              <div class="font-display font-bold text-sm text-rose-600 dark:text-rose-400">DEVANT · REPÉRÉ !</div>
+              <div class="font-mono text-base font-bold text-emerald-600 dark:text-emerald-400">$\vec{u}\cdot\vec{v} > 0$</div>
+            </div>
+          </div>
+
+          <!-- Cas 2 : 90° -->
+          <div onclick="toggleInfilCard(this)" class="infil-card cursor-pointer rounded-2xl bg-white dark:bg-navy-900 border-2 border-slate-200 dark:border-slate-800 hover:border-amber-400/60 shadow-lg p-4 flex flex-col justify-between gap-3 transition-all" data-open="false">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Cas 2 · Angle droit ($90^\circ$)</span>
+              <span class="text-[11px] text-slate-400">Cliquer</span>
+            </div>
+            <!-- SVG Cas 2 -->
+            <div class="w-full h-36 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center">
+              <svg viewBox="0 0 220 130" class="w-full h-full">
+                <!-- Carré angle droit -->
+                <polyline points="78,95 78,77 60,77" fill="none" stroke="#f59e0b" stroke-width="2" />
+                <text x="83" y="80" fill="#f59e0b" font-size="11" font-family="JetBrains Mono">90°</text>
+                <!-- Vecteur u -->
+                <line x1="60" y1="95" x2="175" y2="95" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" />
+                <polygon points="182,95 170,89 170,101" fill="#06b6d4" />
+                <text x="145" y="113" fill="#06b6d4" font-size="13" font-weight="bold">u</text>
+                <!-- Vecteur v -->
+                <line x1="60" y1="95" x2="60" y2="24" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                <polygon points="60,17 54,29 66,29" fill="#f59e0b" />
+                <text x="42" y="55" fill="#f59e0b" font-size="13" font-weight="bold">v</text>
+                <!-- Points G et J -->
+                <circle cx="60" cy="95" r="5" class="fill-slate-900 dark:fill-white" />
+                <text x="45" y="108" class="fill-slate-800 dark:fill-slate-200" font-size="12" font-weight="bold">G</text>
+                <circle cx="60" cy="17" r="4.5" fill="#f59e0b" />
+                <text x="70" y="23" fill="#f59e0b" font-size="12" font-weight="bold">J</text>
+              </svg>
+            </div>
+            <div class="infil-question text-center py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-sm font-semibold text-slate-600 dark:text-slate-300">
+              Quel signe pour $\vec{u}\cdot\vec{v}$ ?
+            </div>
+            <div class="infil-answer hidden space-y-1.5 text-center py-2.5 px-3 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/40">
+              <div class="font-display font-bold text-sm text-amber-600 dark:text-amber-400">SUR LE CÔTÉ · ORTHOGONAL</div>
+              <div class="font-mono text-base font-bold text-amber-600 dark:text-amber-300">$\vec{u}\cdot\vec{v} = 0$</div>
+            </div>
+          </div>
+
+          <!-- Cas 3 : 135° -->
+          <div onclick="toggleInfilCard(this)" class="infil-card cursor-pointer rounded-2xl bg-white dark:bg-navy-900 border-2 border-slate-200 dark:border-slate-800 hover:border-cyan-400/60 shadow-lg p-4 flex flex-col justify-between gap-3 transition-all" data-open="false">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Cas 3 · Angle obtus ($135^\circ$)</span>
+              <span class="text-[11px] text-slate-400">Cliquer</span>
+            </div>
+            <!-- SVG Cas 3 -->
+            <div class="w-full h-36 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center">
+              <svg viewBox="0 0 220 130" class="w-full h-full">
+                <!-- Arc 135° -->
+                <path d="M 128 95 A 28 28 0 0 0 80 75" fill="none" stroke="#6366f1" stroke-width="2" />
+                <text x="98" y="62" fill="#6366f1" font-size="11" font-family="JetBrains Mono">135°</text>
+                <!-- Vecteur u -->
+                <line x1="100" y1="95" x2="195" y2="95" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" />
+                <polygon points="202,95 190,89 190,101" fill="#06b6d4" />
+                <text x="165" y="113" fill="#06b6d4" font-size="13" font-weight="bold">u</text>
+                <!-- Vecteur v -->
+                <line x1="100" y1="95" x2="36" y2="32" stroke="#6366f1" stroke-width="3" stroke-linecap="round" />
+                <polygon points="30,26 43,30 35,39" fill="#6366f1" />
+                <text x="58" y="45" fill="#6366f1" font-size="13" font-weight="bold">v</text>
+                <!-- Points G et J -->
+                <circle cx="100" cy="95" r="5" class="fill-slate-900 dark:fill-white" />
+                <text x="95" y="114" class="fill-slate-800 dark:fill-slate-200" font-size="12" font-weight="bold">G</text>
+                <circle cx="30" cy="26" r="4.5" fill="#6366f1" />
+                <text x="16" y="28" fill="#6366f1" font-size="12" font-weight="bold">J</text>
+              </svg>
+            </div>
+            <div class="infil-question text-center py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-sm font-semibold text-slate-600 dark:text-slate-300">
+              Quel signe pour $\vec{u}\cdot\vec{v}$ ?
+            </div>
+            <div class="infil-answer hidden space-y-1.5 text-center py-2.5 px-3 rounded-xl bg-cyan-50 dark:bg-cyan-500/15 border border-cyan-200 dark:border-cyan-500/40">
+              <div class="font-display font-bold text-sm text-cyan-700 dark:text-cyan-300">DANS LE DOS · INVISIBLE</div>
+              <div class="font-mono text-base font-bold text-indigo-600 dark:text-indigo-300">$\vec{u}\cdot\vec{v} < 0$</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Encadré conclusion -->
+        <div class="rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white px-5 py-3.5 shadow-lg flex items-center gap-3">
+          <span class="text-xl">💡</span>
+          <p class="text-sm sm:text-base font-medium">
+            <strong>Conclusion :</strong> Le produit scalaire transforme deux vecteurs en un <strong>seul nombre réel</strong> qui mesure leur degré d'alignement.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SLIDE 3 — EXPRESSION 1 : NORME & FORMULE TRIGONOMÉTRIQUE (§1.1 & §1.2)
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full h-full slide-scroll overflow-y-auto py-1" data-title="Expression trigonométrique (§1.1–1.2)">
+      <div class="w-full space-y-3.5 my-auto">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold">Cours §1.1 &amp; §1.2</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">Expression 1 : Norme &amp; Formule trigonométrique</h2>
+          </div>
+          <!-- Rappel norme -->
+          <div class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm">
+            <strong>Norme :</strong> $\|\vec{u}\| = AB$ · Unitaire si $\|\vec{u}\|=1$ · En RON : $\|\vec{u}\| = \sqrt{x^2+y^2}$
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Définition officielle -->
+          <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-navy-900 border-2 border-indigo-500/35 dark:border-indigo-400/35 shadow-lg p-5 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <span class="text-xs font-mono uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400">Définition officielle</span>
+              <p class="text-sm text-slate-600 dark:text-slate-300">
+                Pour deux vecteurs non nuls $\vec{u}$ et $\vec{v}$ formant un angle géométrique $(\vec{u}\,,\vec{v}) \in [0^\circ\,;\,180^\circ]$ :
+              </p>
+              <div class="py-3 px-4 rounded-xl bg-indigo-50/80 dark:bg-navy-950 border border-indigo-200 dark:border-indigo-500/30 text-center text-lg sm:text-2xl font-bold text-indigo-700 dark:text-cyan-300">
+                $$\vec{u}\cdot\vec{v} = \|\vec{u}\| \times \|\vec{v}\| \times \cos(\vec{u}\,,\vec{v})$$
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Si $\vec{u} = \vec{0}$ ou $\vec{v} = \vec{0}$, alors $\vec{u}\cdot\vec{v} = 0$.
+              </p>
+            </div>
+
+            <!-- Bouton Exemple du cours -->
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button onclick="toggleSlide3Ex()" id="slide3ExBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold transition-colors">
+                Voir l'exemple du cours
+              </button>
+              <div id="slide3ExBox" class="hidden mt-2.5 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-xs sm:text-sm">
+                Soient $\|\vec{u}\| = 2$, $\|\vec{v}\| = 3$ et $(\vec{u}\,,\vec{v}) = 30^\circ$ :
+                <span class="font-semibold text-emerald-700 dark:text-emerald-300 block mt-1">
+                  $\vec{u}\cdot\vec{v} = 2 \times 3 \times \cos(30^\circ) = 2 \times 3 \times \dfrac{\sqrt{3}}{2} = 3\sqrt{3}$
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visuel SVG + Règle du signe -->
+          <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-lg p-4 flex flex-col justify-between gap-3">
+            <div class="w-full h-36 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center">
+              <svg viewBox="0 0 280 140" class="w-full h-full">
+                <path d="M 45 110 L 95 110 A 50 50 0 0 0 88 85 Z" fill="#f43f5e" fill-opacity="0.2" />
+                <path d="M 95 110 A 50 50 0 0 0 88 85" fill="none" stroke="#f43f5e" stroke-width="2" />
+                <text x="102" y="99" fill="#f43f5e" font-size="12" font-family="JetBrains Mono">(u, v)</text>
+                <!-- u -->
+                <line x1="45" y1="110" x2="235" y2="110" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" />
+                <polygon points="243,110 231,104 231,116" fill="#06b6d4" />
+                <text x="175" y="128" fill="#06b6d4" font-size="14" font-weight="bold">u</text>
+                <!-- v -->
+                <line x1="45" y1="110" x2="195" y2="28" stroke="#8b5cf6" stroke-width="3" stroke-linecap="round" />
+                <polygon points="202,24 189,25 195,35" fill="#8b5cf6" />
+                <text x="115" y="55" fill="#8b5cf6" font-size="14" font-weight="bold">v</text>
+                <circle cx="45" cy="110" r="4.5" class="fill-slate-900 dark:fill-white" />
+              </svg>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">
+                Aigu<br/><span class="font-mono">$\cos > 0$</span>
+              </div>
+              <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold">
+                Droit ($90^\circ$)<br/><span class="font-mono">$\cos = 0$</span>
+              </div>
+              <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 font-semibold">
+                Obtus<br/><span class="font-mono">$\cos < 0$</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Mini-cartes : Cas particuliers du cours -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-3.5 text-center space-y-1">
+            <div class="text-xs font-mono text-cyan-600 dark:text-cyan-400 font-semibold">Colinéaires même sens ($0^\circ$)</div>
+            <div class="text-sm sm:text-base font-bold">$\vec{u}\cdot\vec{v} = \|\vec{u}\| \times \|\vec{v}\|$</div>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-3.5 text-center space-y-1">
+            <div class="text-xs font-mono text-rose-600 dark:text-rose-400 font-semibold">Colinéaires sens contraires ($180^\circ$)</div>
+            <div class="text-sm sm:text-base font-bold">$\vec{u}\cdot\vec{v} = -\|\vec{u}\| \times \|\vec{v}\|$</div>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-3.5 text-center space-y-1">
+            <div class="text-xs font-mono text-indigo-600 dark:text-indigo-400 font-semibold">Carré scalaire</div>
+            <div class="text-sm sm:text-base font-bold">$\vec{u}\cdot\vec{u} = \vec{u}^{\,2} = \|\vec{u}\|^2$</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SLIDE 4 — LABORATOIRE INTERACTIF : RADAR DU GARDE & ÉCLAIRAGE 3D
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full h-full slide-scroll overflow-y-auto py-1" data-title="Laboratoire : Radar & Éclairage 3D">
+      <div class="w-full space-y-3 my-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-semibold">Simulation en temps réel</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">Laboratoire : Radar du garde &amp; Éclairage 3D</h2>
+          </div>
+
+          <!-- Onglets Mode A / Mode B -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-navy-900 border border-slate-300/70 dark:border-slate-800 self-start sm:self-auto">
+            <button id="tabModeA" onclick="setLabMode('infiltration')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-all">
+              Mode A : Infiltration
+            </button>
+            <button id="tabModeB" onclick="setLabMode('lighting')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
+              Mode B : Éclairage 3D
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Grand Canvas HTML5 interactif -->
+          <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-xl p-3 flex flex-col gap-2.5">
+            <div class="relative w-full h-64 sm:h-[340px] rounded-xl overflow-hidden bg-slate-50 dark:bg-navy-950 border border-slate-200/80 dark:border-slate-800 touch-none">
+              <canvas id="labMainCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+              <!-- Badge dynamique en haut à droite -->
+              <div id="labStatusBadge" class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-mono font-bold shadow-md bg-rose-500 text-white">
+                DEVANT : REPÉRÉ
+              </div>
+              <div class="absolute bottom-2.5 left-3 text-[11px] font-mono text-slate-500 dark:text-slate-400 pointer-events-none">
+                Glissez le point à la souris ou au doigt
+              </div>
+            </div>
+
+            <!-- Contrôles sous le canvas -->
+            <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+              <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
+                <label for="labAngleSlider" class="text-xs font-mono text-slate-500 dark:text-slate-400 shrink-0">Angle $\theta$ :</label>
+                <input id="labAngleSlider" type="range" min="-180" max="180" step="1" value="40" class="w-full" />
+                <span id="labAngleVal" class="font-mono text-xs font-bold w-12 text-right">40°</span>
+              </div>
+
+              <label id="projCheckboxWrap" class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium cursor-pointer select-none px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-cyan-300 border border-indigo-200 dark:border-indigo-500/30">
+                <input id="showProjCheck" type="checkbox" class="rounded accent-indigo-600 w-4 h-4" />
+                <span>Afficher le projeté orthogonal $H$</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Panneau de mesures en temps réel -->
+          <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <p class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Mesures en temps réel</p>
+
+              <div class="grid grid-cols-2 gap-2 font-mono text-xs sm:text-sm">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/70 dark:border-slate-800">
+                  <div class="text-[11px] text-cyan-600 dark:text-cyan-400" id="lblNormU">Norme ||u||</div>
+                  <div id="valNormU" class="text-base font-bold mt-0.5">4.00</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/70 dark:border-slate-800">
+                  <div class="text-[11px] text-rose-600 dark:text-rose-400" id="lblNormV">Norme ||v||</div>
+                  <div id="valNormV" class="text-base font-bold mt-0.5">3.20</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/70 dark:border-slate-800">
+                  <div class="text-[11px] text-slate-500">Angle (u, v)</div>
+                  <div id="valAngleDeg" class="text-base font-bold mt-0.5">40.0°</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/70 dark:border-slate-800">
+                  <div class="text-[11px] text-slate-500">cos(u, v)</div>
+                  <div id="valCos" class="text-base font-bold mt-0.5">0.766</div>
+                </div>
+              </div>
+
+              <!-- Résultat produit scalaire -->
+              <div class="p-3 rounded-xl bg-indigo-50/90 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/40 flex items-center justify-between font-mono">
+                <span class="text-xs sm:text-sm font-semibold text-indigo-700 dark:text-indigo-300" id="lblDotResult">Produit scalaire u·v</span>
+                <span id="valDot" class="text-xl font-bold text-indigo-700 dark:text-cyan-300">+9.81</span>
+              </div>
+
+              <!-- Barre d'éclairement (visible uniquement en Mode B) -->
+              <div id="lambertBox" class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 space-y-1.5">
+                <div class="flex justify-between text-xs font-mono font-semibold text-amber-700 dark:text-amber-300">
+                  <span>Luminosité du mur : max(0, n·L)</span>
+                  <span id="valLambertPct">77 %</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div id="lambertBar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-75" style="width: 77%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Aperçu Coordonnées xx'+yy' -->
+            <div class="p-3 rounded-xl bg-slate-900 text-slate-100 border border-slate-800 font-mono text-xs space-y-1">
+              <div class="text-[11px] text-cyan-400 font-semibold uppercase tracking-wider">Aperçu coordonnées (GPU)</div>
+              <div id="valCoordsUV" class="text-slate-300">u(4.00 ; 0.00) · v(2.45 ; 2.06)</div>
+              <div id="valCoordsCalc" class="text-emerald-400 font-bold">xx' + yy' = 9.81</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SLIDE 5 — EXPRESSION 2 : AVEC LE PROJETÉ ORTHOGONAL (§1.3)
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full h-full slide-scroll overflow-y-auto py-1" data-title="Projeté orthogonal (§1.3)">
+      <div class="w-full space-y-4 my-auto">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold">Cours §1.3</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">Expression 2 : Avec le projeté orthogonal</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+            Intuition jeu vidéo : <em>« Seule la composante du déplacement alignée avec le regard compte ! »</em>
+          </p>
+        </div>
+
+        <!-- Propriété encadrée -->
+        <div class="rounded-2xl bg-indigo-50/90 dark:bg-indigo-500/15 border-2 border-indigo-200 dark:border-indigo-500/40 px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p class="text-sm sm:text-base text-slate-800 dark:text-slate-200">
+            Si $H$ est le <strong>projeté orthogonal</strong> de $C$ sur la droite $(AB)$, alors :
+          </p>
+          <span class="text-lg sm:text-xl font-bold text-indigo-700 dark:text-cyan-300 shrink-0">
+            $\overrightarrow{AB}\cdot\overrightarrow{AC} = \overrightarrow{AB}\cdot\overrightarrow{AH}$
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Module interactif 2 cas du cours -->
+          <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-lg p-4 flex flex-col justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              <button id="projBtn1" onclick="setProjCase(1)" class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-colors">
+                1er cas : Angle aigu ($H \in [AB)$)
+              </button>
+              <button id="projBtn2" onclick="setProjCase(2)" class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                2e cas : Angle obtus ($H \notin [AB)$)
+              </button>
+            </div>
+
+            <!-- SVG dynamique des 2 cas -->
+            <div class="w-full h-44 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center">
+              <!-- Cas 1 SVG -->
+              <svg id="projSvg1" viewBox="0 0 360 160" class="w-full h-full">
+                <!-- Segment AH en surbrillance -->
+                <line x1="60" y1="120" x2="210" y2="120" stroke="#f43f5e" stroke-width="8" stroke-opacity="0.28" stroke-linecap="round" />
+                <!-- Droite (AB) -->
+                <line x1="30" y1="120" x2="330" y2="120" stroke="#94a3b8" stroke-width="1.2" />
+                <!-- Vecteur AB -->
+                <line x1="60" y1="120" x2="295" y2="120" stroke="#06b6d4" stroke-width="3" />
+                <polygon points="303,120 291,114 291,126" fill="#06b6d4" />
+                <!-- Vecteur AC -->
+                <line x1="60" y1="120" x2="205" y2="35" stroke="#8b5cf6" stroke-width="3" />
+                <polygon points="211,31 198,32 204,42" fill="#8b5cf6" />
+                <!-- Projeté CH -->
+                <line x1="210" y1="32" x2="210" y2="120" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,4" />
+                <polyline points="196,120 196,106 210,106" fill="none" stroke="#f43f5e" stroke-width="2" />
+                <!-- Points & labels -->
+                <circle cx="60" cy="120" r="4" class="fill-slate-900 dark:fill-white" />
+                <circle cx="210" cy="120" r="4" fill="#f43f5e" />
+                <circle cx="210" cy="32" r="4" fill="#8b5cf6" />
+                <text x="55" y="142" class="fill-slate-800 dark:fill-slate-200" font-size="13" font-weight="bold">A</text>
+                <text x="205" y="142" fill="#f43f5e" font-size="13" font-weight="bold">H</text>
+                <text x="298" y="142" fill="#06b6d4" font-size="13" font-weight="bold">B</text>
+                <text x="218" y="34" fill="#8b5cf6" font-size="13" font-weight="bold">C</text>
+              </svg>
+
+              <!-- Cas 2 SVG -->
+              <svg id="projSvg2" viewBox="0 0 360 160" class="w-full h-full hidden">
+                <!-- Segment AH en surbrillance -->
+                <line x1="160" y1="120" x2="70" y2="120" stroke="#f43f5e" stroke-width="8" stroke-opacity="0.28" stroke-linecap="round" />
+                <!-- Droite (AB) -->
+                <line x1="30" y1="120" x2="330" y2="120" stroke="#94a3b8" stroke-width="1.2" />
+                <!-- Vecteur AB -->
+                <line x1="160" y1="120" x2="305" y2="120" stroke="#06b6d4" stroke-width="3" />
+                <polygon points="313,120 301,114 301,126" fill="#06b6d4" />
+                <!-- Vecteur AC -->
+                <line x1="160" y1="120" x2="75" y2="38" stroke="#8b5cf6" stroke-width="3" />
+                <polygon points="70,33 83,37 74,45" fill="#8b5cf6" />
+                <!-- Projeté CH -->
+                <line x1="70" y1="33" x2="70" y2="120" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,4" />
+                <polyline points="84,120 84,106 70,106" fill="none" stroke="#f43f5e" stroke-width="2" />
+                <!-- Points & labels -->
+                <circle cx="160" cy="120" r="4" class="fill-slate-900 dark:fill-white" />
+                <circle cx="70" cy="120" r="4" fill="#f43f5e" />
+                <circle cx="70" cy="33" r="4" fill="#8b5cf6" />
+                <text x="155" y="142" class="fill-slate-800 dark:fill-slate-200" font-size="13" font-weight="bold">A</text>
+                <text x="65" y="142" fill="#f43f5e" font-size="13" font-weight="bold">H</text>
+                <text x="308" y="142" fill="#06b6d4" font-size="13" font-weight="bold">B</text>
+                <text x="53" y="34" fill="#8b5cf6" font-size="13" font-weight="bold">C</text>
+              </svg>
+            </div>
+
+            <div id="projFormula1" class="text-center py-2 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold text-sm sm:text-base">
+              Même sens : $\overrightarrow{AB}\cdot\overrightarrow{AC} = +AB \times AH$
+            </div>
+            <div id="projFormula2" class="hidden text-center py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold text-sm sm:text-base">
+              Sens contraires : $\overrightarrow{AB}\cdot\overrightarrow{AC} = -AB \times AH$
+            </div>
+          </div>
+
+          <!-- Exemple du cours : Rectangle ABCD -->
+          <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-lg p-4 flex flex-col justify-between gap-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">Exemple du cours</span>
+            <div class="w-full h-36 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center">
+              <svg viewBox="0 0 240 140" class="w-full h-full">
+                <rect x="45" y="30" width="150" height="85" fill="none" class="stroke-slate-400 dark:stroke-slate-600" stroke-width="2" />
+                <!-- Angle droit en B -->
+                <polyline points="183,115 183,103 195,103" fill="none" stroke="#f43f5e" stroke-width="1.8" />
+                <!-- Vecteur AB -->
+                <line x1="45" y1="115" x2="188" y2="115" stroke="#06b6d4" stroke-width="3" />
+                <polygon points="195,115 184,110 184,120" fill="#06b6d4" />
+                <!-- Vecteur AC -->
+                <line x1="45" y1="115" x2="189" y2="34" stroke="#8b5cf6" stroke-width="3" />
+                <polygon points="195,30 183,31 189,40" fill="#8b5cf6" />
+                <text x="32" y="128" class="fill-slate-800 dark:fill-slate-200" font-size="13" font-weight="bold">A</text>
+                <text x="200" y="128" class="fill-slate-800 dark:fill-slate-200" font-size="13" font-weight="bold">B</text>
+                <text x="200" y="28" class="fill-slate-800 dark:fill-slate-200" font-size="13" font-weight="bold">C</text>
+                <text x="32" y="28" class="fill-slate-800 dark:fill-slate-200" font-size="13" font-weight="bold">D</text>
+                <text x="115" y="132" fill="#06b6d4" font-size="11" font-family="JetBrains Mono">3</text>
+                <text x="28" y="76" class="fill-slate-500" font-size="11" font-family="JetBrains Mono">2</text>
+              </svg>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-1.5">
+              <p>Dans le rectangle $ABCD$ ($AB = 3$, $AD = 2$), $B$ est le projeté orthogonal de $C$ sur $(AB)$ :</p>
+              <p class="font-semibold text-indigo-700 dark:text-cyan-300">
+                $\overrightarrow{AB}\cdot\overrightarrow{AC} = \overrightarrow{AB}^{\,2} = AB^2 = 9$
+              </p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                De même sur $(AD)$ : $\overrightarrow{AD}\cdot\overrightarrow{AC} = AD^2 = 4$.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SLIDE 6 — EXPRESSION 3 : EN REPÈRE ORTHONORMÉ (§1.4 & §2.2) — LE SECRET DES GPU
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full h-full slide-scroll overflow-y-auto py-1" data-title="Repère orthonormé — Le secret des GPU">
+      <div class="w-full space-y-3.5 my-auto">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-semibold">Cours §1.4 &amp; §2.2 · Le secret des GPU</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">Expression 3 : En repère orthonormé</h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
+            Une carte graphique n'a pas le temps de calculer des millions de cosinus par seconde : <strong>deux multiplications et une addition suffisent !</strong>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Formules officielles -->
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <div class="rounded-2xl bg-white dark:bg-navy-900 border-2 border-indigo-500/35 p-4 space-y-2 shadow-sm">
+              <span class="text-xs font-mono uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400">Formule analytique</span>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                Dans un repère orthonormé, pour $\vec{u}\begin{pmatrix}x\\y\end{pmatrix}$ et $\vec{v}\begin{pmatrix}x'\\y'\end{pmatrix}$ :
+              </p>
+              <div class="py-2 px-3 rounded-xl bg-indigo-50 dark:bg-navy-950 text-center text-lg sm:text-xl font-bold text-indigo-700 dark:text-cyan-300">
+                $$\vec{u}\cdot\vec{v} = xx' + yy'$$
+              </div>
+              <div class="pt-1 text-xs sm:text-sm text-amber-700 dark:text-amber-300 font-semibold text-center">
+                Orthogonalité : $\vec{u}\perp\vec{v} \iff xx' + yy' = 0$
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2 shadow-sm flex-1 flex flex-col justify-center">
+              <span class="text-xs font-mono uppercase tracking-wider font-bold text-emerald-600 dark:text-emerald-400">Méthode : Calculer un angle</span>
+              <div class="text-center text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
+                $$\cos(\vec{u}\,,\vec{v}) = \dfrac{\vec{u}\cdot\vec{v}}{\|\vec{u}\|\times\|\vec{v}\|}$$
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 text-center">
+                Puis touche $\cos^{-1}$ (ou <code class="font-mono">Arccos</code>) en mode degrés.
+              </p>
+            </div>
+          </div>
+
+          <!-- Mini-calculateur interactif + Mini-repère SVG -->
+          <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-lg p-4 flex flex-col justify-between gap-3">
+            <!-- Préréglages du cours -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-mono text-slate-400 mr-1">Exemples cours :</span>
+              <button onclick="setCalcPreset(4,-3,1,5)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-colors">
+                (4;-3)·(1;5)
+              </button>
+              <button onclick="setCalcPreset(3,1,1,2)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-colors">
+                Angle 45° : (3;1)·(1;2)
+              </button>
+              <button onclick="setCalcPreset(3,1,1,-3)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors">
+                Orthog. : (3;1)·(1;-3)
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <!-- 4 Champs numériques + résultats -->
+              <div class="sm:col-span-7 space-y-2.5">
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="p-2 rounded-xl bg-cyan-50/70 dark:bg-cyan-500/10 border border-cyan-200/80 dark:border-cyan-500/30">
+                    <div class="text-[11px] font-mono font-bold text-cyan-700 dark:text-cyan-300 mb-1">Vecteur u</div>
+                    <div class="flex gap-1.5">
+                      <input id="inUx" type="number" step="any" value="3" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-mono text-xs" />
+                      <input id="inUy" type="number" step="any" value="1" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-mono text-xs" />
+                    </div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-violet-50/70 dark:bg-violet-500/10 border border-violet-200/80 dark:border-violet-500/30">
+                    <div class="text-[11px] font-mono font-bold text-violet-700 dark:text-violet-300 mb-1">Vecteur v</div>
+                    <div class="flex gap-1.5">
+                      <input id="inVx" type="number" step="any" value="1" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-mono text-xs" />
+                      <input id="inVy" type="number" step="any" value="2" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-mono text-xs" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs space-y-1.5">
+                  <div id="calcDetailLine" class="text-cyan-300">u·v = 3×1 + 1×2 = 5</div>
+                  <div id="calcNormsLine" class="text-slate-300">||u|| = √10 ≈ 3.16 · ||v|| = √5 ≈ 2.24</div>
+                  <div id="calcAngleLine" class="text-emerald-400 font-bold">cos(u,v) ≈ 0.7071 → angle = 45.0°</div>
+                </div>
+              </div>
+
+              <!-- Mini-repère SVG en temps réel -->
+              <div class="sm:col-span-5 h-40 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center">
+                <svg id="calcMiniSvg" viewBox="-6 -6 12 12" class="w-full h-full">
+                  <line x1="-6" y1="0" x2="6" y2="0" class="stroke-slate-300 dark:stroke-slate-700" stroke-width="0.08" />
+                  <line x1="0" y1="-6" x2="0" y2="6" class="stroke-slate-300 dark:stroke-slate-700" stroke-width="0.08" />
+                  <line id="svgVecU" x1="0" y1="0" x2="3" y2="-1" stroke="#06b6d4" stroke-width="0.22" stroke-linecap="round" />
+                  <line id="svgVecV" x1="0" y1="0" x2="1" y2="-2" stroke="#8b5cf6" stroke-width="0.22" stroke-linecap="round" />
+                  <circle cx="0" cy="0" r="0.22" class="fill-slate-800 dark:fill-white" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SLIDE 7 — EXPRESSION 4 (NORMES), TABLEAU DE CHOIX (§1.5) & APPLICATIONS
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full h-full slide-scroll overflow-y-auto py-1" data-title="Normes, Synthèse & Applications">
+      <div class="w-full space-y-3.5 my-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold">Cours §1.5 · Synthèse &amp; Usages</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">Normes, Choix de la méthode &amp; Applications</h2>
+          </div>
+        </div>
+
+        <!-- Expression 4 : Normes -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 px-4 py-2.5 text-center text-sm sm:text-base font-semibold">
+            $\vec{u}\cdot\vec{v} = \dfrac{1}{2}\!\left(\|\vec{u}+\vec{v}\|^2 - \|\vec{u}\|^2 - \|\vec{v}\|^2\right)$
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 px-4 py-2.5 text-center text-sm sm:text-base font-semibold">
+            $\vec{u}\cdot\vec{v} = \dfrac{1}{2}\!\left(\|\vec{u}\|^2 + \|\vec{v}\|^2 - \|\vec{u}-\vec{v}\|^2\right)$
+          </div>
+        </div>
+
+        <!-- Tableau stylisé « Choisir la bonne méthode » (§1.5) -->
+        <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-lg overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-indigo-600 text-white font-display">
+                <th class="px-4 py-2.5 w-2/5">On connaît…</th>
+                <th class="px-4 py-2.5">On utilise…</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr class="hover:bg-slate-50 dark:hover:bg-navy-850/60">
+                <td class="px-4 py-2 font-medium">Deux normes et un angle</td>
+                <td class="px-4 py-2">$\vec{u}\cdot\vec{v} = \|\vec{u}\|\times\|\vec{v}\|\times\cos(\vec{u}\,,\vec{v})$</td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-navy-850/60">
+                <td class="px-4 py-2 font-medium">Une figure avec des angles droits</td>
+                <td class="px-4 py-2">Projeté orthogonal : $\overrightarrow{AB}\cdot\overrightarrow{AC} = \overrightarrow{AB}\cdot\overrightarrow{AH} = \pm AB\times AH$</td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-navy-850/60">
+                <td class="px-4 py-2 font-medium">Des coordonnées (repère orthonormé)</td>
+                <td class="px-4 py-2">$\vec{u}\cdot\vec{v} = xx' + yy'$</td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-navy-850/60">
+                <td class="px-4 py-2 font-medium">Trois longueurs d'un triangle</td>
+                <td class="px-4 py-2">$\overrightarrow{AB}\cdot\overrightarrow{AC} = \dfrac{1}{2}\!\left(AB^2 + AC^2 - BC^2\right)$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3 Cartes d'applications concrètes -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-white dark:bg-navy-900 border border-cyan-500/30 p-3.5 space-y-1">
+            <div class="font-display font-bold text-sm text-cyan-600 dark:text-cyan-400">🎮 Moteurs 3D</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Éclairage (loi de Lambert), détection de champ de vision des PNJ et calcul des rebonds.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-navy-900 border border-emerald-500/30 p-3.5 space-y-1">
+            <div class="font-display font-bold text-sm text-emerald-600 dark:text-emerald-400">⚡ Physique</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Travail d'une force $W = \vec{F}\cdot\overrightarrow{AB}$ : moteur ($>0$), nul ($=0$) ou résistant ($<0$).
+            </p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-navy-900 border border-indigo-500/30 p-3.5 space-y-1">
+            <div class="font-display font-bold text-sm text-indigo-600 dark:text-indigo-400">🤖 IA &amp; Recommandation</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Similarité cosinus entre vecteurs de préférences (films, musiques) ou de mots dans les LLM.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SLIDE 8 — DÉFI FLASH & PROLONGEMENT PYTHON (CODE EXACT §1.4)
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full h-full slide-scroll overflow-y-auto py-1" data-title="Défi flash & Python (§1.4)">
+      <div class="w-full space-y-3.5 my-auto">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">Entraînement &amp; Algorithmique (§1.4)</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">Défi flash &amp; Prolongement Python</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Colonne gauche : 3 cartes « À vous de jouer » -->
+          <div class="lg:col-span-5 flex flex-col justify-between gap-2.5">
+            <!-- Défi 1 -->
+            <div onclick="toggleFlashCard(this)" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 p-3.5 shadow-sm transition-all">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400">DÉFI 1 · TRIGONOMÉTRIQUE</span>
+                <span class="text-[11px] text-slate-400">Cliquer</span>
+              </div>
+              <p class="text-xs sm:text-sm font-medium">
+                $\|\vec{u}\| = 4$, $\|\vec{v}\| = 5$, $(\vec{u}\,,\vec{v}) = 60^\circ$. Calculer $\vec{u}\cdot\vec{v}$.
+              </p>
+              <div class="flash-ans hidden mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 font-semibold">
+                $\vec{u}\cdot\vec{v} = 4 \times 5 \times \cos(60^\circ) = 20 \times 0{,}5 = 10$
+              </div>
+            </div>
+
+            <!-- Défi 2 -->
+            <div onclick="toggleFlashCard(this)" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 p-3.5 shadow-sm transition-all">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-[11px] font-mono font-bold text-cyan-600 dark:text-cyan-400">DÉFI 2 · PROJETÉ ORTHOGONAL</span>
+                <span class="text-[11px] text-slate-400">Cliquer</span>
+              </div>
+              <p class="text-xs sm:text-sm font-medium">
+                Rectangle $ABCD$ avec $AB = 5$, $AD = 2$. Calculer $\overrightarrow{AB}\cdot\overrightarrow{AC}$.
+              </p>
+              <div class="flash-ans hidden mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 font-semibold">
+                $B$ est le projeté de $C$ sur $(AB)$ $\implies \overrightarrow{AB}\cdot\overrightarrow{AC} = AB^2 = 25$
+              </div>
+            </div>
+
+            <!-- Défi 3 -->
+            <div onclick="toggleFlashCard(this)" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 p-3.5 shadow-sm transition-all">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-[11px] font-mono font-bold text-amber-600 dark:text-amber-400">DÉFI 3 · INFILTRATION (COORD.)</span>
+                <span class="text-[11px] text-slate-400">Cliquer</span>
+              </div>
+              <p class="text-xs sm:text-sm font-medium">
+                Un garde regarde selon $\vec{u}\begin{pmatrix}2\\1\end{pmatrix}$, un joueur est selon $\vec{v}\begin{pmatrix}-1\\2\end{pmatrix}$. Est-il repéré ?
+              </p>
+              <div class="flash-ans hidden mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm text-amber-600 dark:text-amber-300 font-semibold">
+                $\vec{u}\cdot\vec{v} = 2\times(-1) + 1\times 2 = 0$ $\implies$ Pile sur le côté (orthogonal) !
+              </div>
+            </div>
+          </div>
+
+          <!-- Colonne droite : Code Python exact du cours + Console simulée -->
+          <div class="lg:col-span-7 flex flex-col gap-3">
+            <!-- Bloc de code -->
+            <div class="rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 shadow-lg overflow-hidden">
+              <div class="px-4 py-2 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                  <span class="ml-1 text-xs font-mono text-slate-400">produit_scalaire.py (Cours §1.4)</span>
+                </div>
+                <button id="copyPyBtn" onclick="copyPythonCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 transition-colors">
+                  Copier le code
+                </button>
+              </div>
+              <pre class="p-3.5 text-xs sm:text-[13px] font-mono leading-relaxed overflow-x-auto"><code><span class="py-kw">from</span> math <span class="py-kw">import</span> sqrt, acos, pi
+
+<span class="py-kw">def</span> <span class="py-fn">produit_scalaire</span>(x, y, xp, yp):
+    <span class="py-kw">return</span> x <span class="py-op">*</span> xp <span class="py-op">+</span> y <span class="py-op">*</span> yp
+
+<span class="py-kw">def</span> <span class="py-fn">angle</span>(x, y, xp, yp):
+    p <span class="py-op">=</span> produit_scalaire(x, y, xp, yp)
+    n <span class="py-op">=</span> sqrt(x<span class="py-op">**</span><span class="py-num">2</span> <span class="py-op">+</span> y<span class="py-op">**</span><span class="py-num">2</span>) <span class="py-op">*</span> sqrt(xp<span class="py-op">**</span><span class="py-num">2</span> <span class="py-op">+</span> yp<span class="py-op">**</span><span class="py-num">2</span>)
+    <span class="py-kw">return</span> acos(p <span class="py-op">/</span> n) <span class="py-op">*</span> <span class="py-num">180</span> <span class="py-op">/</span> pi</code></pre>
+            </div>
+
+            <!-- Console interactive simulée -->
+            <div class="rounded-2xl bg-slate-950 text-slate-100 border border-slate-800 shadow-lg overflow-hidden flex-1 flex flex-col">
+              <div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center gap-1.5">
+                <button onclick="runPyTest(4,-3,1,5,'ps')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-mono font-semibold transition-colors">
+                  ▶ produit_scalaire(4,-3,1,5)
+                </button>
+                <button onclick="runPyTest(3,1,1,2,'ang')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-mono font-semibold transition-colors">
+                  ▶ angle(3,1,1,2)
+                </button>
+                <button onclick="runCustomPy()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-[11px] font-mono transition-colors ml-auto">
+                  Tester (2,1,-1,2)
+                </button>
+              </div>
+              <div id="pyConsoleOut" class="p-3 font-mono text-xs text-emerald-300 whitespace-pre overflow-y-auto flex-1 min-h-[84px]">>>> # Cliquez sur un bouton ci-dessus pour exécuter les fonctions du cours</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       PIED DE PAGE : NAVIGATION & POINTS CLIQUABLES
+       ============================================================ -->
+  <footer class="shrink-0 z-40 w-full bg-white/85 dark:bg-navy-900/85 glass border-t border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-4">
+      <button id="prevBtn" onclick="prevSlide()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 disabled:opacity-35 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+        <span class="hidden sm:inline">Précédent</span>
+      </button>
+
+      <div id="slideDots" class="flex items-center gap-1.5 sm:gap-2"></div>
+
+      <button id="nextBtn" onclick="nextSlide()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 disabled:opacity-35 transition-colors">
+        <span class="hidden sm:inline">Suivant</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       SCRIPTS : KATEX, NAVIGATION, RADAR, LABO, CALCULATEUR & PYTHON
+       ============================================================ -->
+  <script>
+    /* ------------------------------------------------------------
+       0. KATEX AUTO-RENDER
+       ------------------------------------------------------------ */
+    function renderMath(el = document.body) {
+      if (typeof renderMathInElement !== 'function') return;
+      renderMathInElement(el, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    }
+    function initKaTeX() { renderMath(document.body); }
+
+    /* ------------------------------------------------------------
+       1. NAVIGATION ENTRE LES 8 DIAPOSITIVES
+       ------------------------------------------------------------ */
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let currentSlide = 0;
+
+    function buildDots() {
+      const wrap = document.getElementById('slideDots');
+      wrap.innerHTML = '';
+      slides.forEach((s, i) => {
+        const b = document.createElement('button');
+        b.title = `${i + 1}. ${s.dataset.title}`;
+        b.onclick = () => goToSlide(i);
+        b.className = 'h-2.5 rounded-full transition-all duration-300 ' +
+          (i === currentSlide
+            ? 'w-7 bg-indigo-600 dark:bg-cyan-400'
+            : 'w-2.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400');
+        wrap.appendChild(b);
+      });
+    }
+
+    function goToSlide(idx) {
+      if (idx < 0 || idx >= slides.length) return;
+      slides[currentSlide].classList.remove('active');
+      currentSlide = idx;
+      slides[currentSlide].classList.add('active');
+
+      document.getElementById('progressBar').style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+      document.getElementById('headerSlideTitle').textContent = `${currentSlide + 1} / ${slides.length} — ${slides[currentSlide].dataset.title}`;
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === slides.length - 1;
+      buildDots();
+
+      requestAnimationFrame(() => {
+        if (currentSlide === 0) drawHeroRadar();
+        if (currentSlide === 3) drawLabMain();
+      });
+    }
+    function nextSlide() { goToSlide(currentSlide + 1); }
+    function prevSlide() { goToSlide(currentSlide - 1); }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+      else if (e.key === ' ' && tag !== 'BUTTON') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); }
+      else if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
+      else if (e.key === 'End') { e.preventDefault(); goToSlide(slides.length - 1); }
+    });
+
+    // Support tactile (swipe)
+    let swipeX = 0;
+    document.addEventListener('touchstart', (e) => { swipeX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'CANVAS') return;
+      const dx = e.changedTouches[0].screenX - swipeX;
+      if (Math.abs(dx) > 65) dx < 0 ? nextSlide() : prevSlide();
+    }, { passive: true });
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      requestAnimationFrame(() => {
+        if (currentSlide === 0) drawHeroRadar();
+        if (currentSlide === 3) drawLabMain();
+      });
+    });
+    document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+
+    function prepCanvas(canvas) {
+      if (!canvas) return null;
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: r.width, h: r.height };
+    }
+
+    /* ------------------------------------------------------------
+       2. SLIDE 1 — CANVAS AMBIANCE RADAR ANIMÉ
+       ------------------------------------------------------------ */
+    let heroAngle = 0;
+    function drawHeroRadar() {
+      const p = prepCanvas(document.getElementById('heroRadarCanvas'));
+      if (!p) return;
+      const { ctx, w, h } = p;
+      const isDark = document.documentElement.classList.contains('dark');
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.78, cy = h * 0.52;
+      const maxR = Math.min(w, h) * 0.42;
+
+      // Cercles concentriques radar
+      ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.14)' : 'rgba(79, 70, 229, 0.12)';
+      ctx.lineWidth = 1.2;
+      [0.35, 0.68, 1].forEach(f => {
+        ctx.beginPath(); ctx.arc(cx, cy, maxR * f, 0, Math.PI * 2); ctx.stroke();
+      });
+
+      // Cône radar balayant
+      const coneStart = heroAngle - 0.55;
+      const coneEnd = heroAngle + 0.55;
+      const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, maxR);
+      grad.addColorStop(0, isDark ? 'rgba(6, 182, 212, 0.35)' : 'rgba(79, 70, 229, 0.22)');
+      grad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, maxR, coneStart, coneEnd);
+      ctx.closePath();
+      ctx.fill();
+
+      // Vecteur u (axe du radar)
+      const ux = cx + Math.cos(heroAngle) * maxR * 0.85;
+      const uy = cy + Math.sin(heroAngle) * maxR * 0.85;
+      ctx.strokeStyle = isDark ? '#22d3ee' : '#0284c7';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ux, uy); ctx.stroke();
+
+      // Vecteur v (fixe ou rotation lente opposée)
+      const vAng = -heroAngle * 0.65 - 0.8;
+      const vx = cx + Math.cos(vAng) * maxR * 0.72;
+      const vy = cy + Math.sin(vAng) * maxR * 0.72;
+      ctx.strokeStyle = isDark ? '#fb7185' : '#e11d48';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(vx, vy); ctx.stroke();
+
+      // Centre
+      ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function animateHero() {
+      if (currentSlide === 0) {
+        heroAngle += 0.008;
+        drawHeroRadar();
+      }
+      requestAnimationFrame(animateHero);
+    }
+
+    /* ------------------------------------------------------------
+       3. SLIDE 2 & SLIDE 3 — CARTES INTERACTIVES
+       ------------------------------------------------------------ */
+    function toggleInfilCard(card) {
+      const open = card.dataset.open === 'true';
+      card.dataset.open = String(!open);
+      card.querySelector('.infil-question').classList.toggle('hidden', !open);
+      card.querySelector('.infil-answer').classList.toggle('hidden', open);
+    }
+
+    let allInfilOpen = false;
+    function toggleAllInfilCards() {
+      allInfilOpen = !allInfilOpen;
+      document.querySelectorAll('.infil-card').forEach(c => {
+        c.dataset.open = String(allInfilOpen);
+        c.querySelector('.infil-question').classList.toggle('hidden', allInfilOpen);
+        c.querySelector('.infil-answer').classList.toggle('hidden', !allInfilOpen);
+      });
+      document.getElementById('revealAllInfilBtn').textContent = allInfilOpen ? 'Tout masquer' : 'Tout révéler';
+    }
+
+    function toggleSlide3Ex() {
+      const box = document.getElementById('slide3ExBox');
+      const btn = document.getElementById('slide3ExBtn');
+      const hidden = box.classList.toggle('hidden');
+      btn.textContent = hidden ? "Voir l'exemple du cours" : "Masquer l'exemple";
+    }
+
+    /* ------------------------------------------------------------
+       4. SLIDE 4 — LABORATOIRE INTERACTIF (INFILTRATION & ÉCLAIRAGE 3D)
+       ------------------------------------------------------------ */
+    let labMode = 'infiltration'; // 'infiltration' | 'lighting'
+    let playerAngleRad = 40 * Math.PI / 180;
+    let playerDist = 3.2; // unités mathématiques (en mode infiltration)
+    let isDraggingLab = false;
+
+    function setLabMode(mode) {
+      labMode = mode;
+      const isA = mode === 'infiltration';
+      document.getElementById('tabModeA').className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ' +
+        (isA ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white');
+      document.getElementById('tabModeB').className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ' +
+        (!isA ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white');
+
+      document.getElementById('projCheckboxWrap').classList.toggle('hidden', !isA);
+      document.getElementById('lambertBox').classList.toggle('hidden', isA);
+      document.getElementById('lblNormU').textContent = isA ? 'Norme ||u||' : 'Normale ||n||';
+      document.getElementById('lblNormV').textContent = isA ? 'Norme ||v||' : 'Lampe ||L||';
+      document.getElementById('lblDotResult').textContent = isA ? 'Produit scalaire u·v' : 'Produit scalaire n·L';
+      drawLabMain();
+    }
+
+    document.getElementById('labAngleSlider').addEventListener('input', (e) => {
+      const deg = parseFloat(e.target.value);
+      playerAngleRad = deg * Math.PI / 180;
+      document.getElementById('labAngleVal').textContent = `${Math.round(deg)}°`;
+      drawLabMain();
+    });
+    document.getElementById('showProjCheck').addEventListener('change', drawLabMain);
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width = 3) {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const head = 11;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawLabMain() {
+      const canvas = document.getElementById('labMainCanvas');
+      const p = prepCanvas(canvas);
+      if (!p) return;
+      const { ctx, w, h } = p;
+      const isDark = document.documentElement.classList.contains('dark');
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.45, cy = h * 0.54;
+      const scale = Math.min(w, h) / 10.5;
+
+      // Grille mathématique
+      ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.07)';
+      ctx.lineWidth = 1;
+      for (let gx = -8; gx <= 8; gx++) {
+        const px = cx + gx * scale;
+        ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+      }
+      for (let gy = -6; gy <= 6; gy++) {
+        const py = cy - gy * scale;
+        ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.28)' : 'rgba(15,23,42,0.22)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+      const cosT = Math.cos(playerAngleRad);
+      const sinT = Math.sin(playerAngleRad);
+      const absDeg = Math.abs(Math.atan2(sinT, cosT) * 180 / Math.PI);
+
+      if (labMode === 'infiltration') {
+        const normU = 4;
+        const normV = playerDist;
+        const ux = normU, uy = 0;
+        const vx = normV * cosT, vy = normV * sinT;
+        const dot = ux * vx + uy * vy;
+
+        // Cône de vision (+/- 60°)
+        const coneGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 4.5 * scale);
+        coneGrad.addColorStop(0, dot > 0.05 ? 'rgba(244, 63, 94, 0.25)' : 'rgba(6, 182, 212, 0.14)');
+        coneGrad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+        ctx.fillStyle = coneGrad;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, 4.5 * scale, -Math.PI / 2, Math.PI / 2);
+        ctx.closePath();
+        ctx.fill();
+
+        const bx = cx + ux * scale, by = cy;
+        const pxC = cx + vx * scale, pyC = cy - vy * scale;
+
+        // Projeté orthogonal H si coché
+        if (document.getElementById('showProjCheck').checked) {
+          const hx = cx + vx * scale;
+          // Segment AH surligné
+          ctx.strokeStyle = dot >= 0 ? 'rgba(16, 185, 129, 0.45)' : 'rgba(244, 63, 94, 0.45)';
+          ctx.lineWidth = 9;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(hx, cy); ctx.stroke();
+
+          // Perpendiculaire CH
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(pxC, pyC); ctx.lineTo(hx, cy); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Point H
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath(); ctx.arc(hx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = 'bold 12px "Space Grotesk", sans-serif';
+          ctx.fillText('H', hx - 4, cy + 18);
+        }
+
+        // Arc d'angle
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (playerAngleRad >= 0) ctx.arc(cx, cy, 34, -playerAngleRad, 0);
+        else ctx.arc(cx, cy, 34, 0, -playerAngleRad);
+        ctx.stroke();
+
+        // Vecteurs u = AB et v = AC
+        drawArrow(ctx, cx, cy, bx, by, '#06b6d4', 3.2);
+        drawArrow(ctx, cx, cy, pxC, pyC, '#f43f5e', 3.2);
+
+        // Points A, B, C
+        ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+        ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 13px "Space Grotesk", sans-serif';
+        ctx.fillText('A (Garde)', cx - 26, cy + 20);
+        ctx.fillStyle = '#06b6d4';
+        ctx.fillText('B (u)', bx - 10, by - 10);
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath(); ctx.arc(pxC, pyC, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText('C (Joueur)', pxC + 10, pyC - 8);
+
+        // Badge statut
+        const badge = document.getElementById('labStatusBadge');
+        if (Math.abs(dot) < 0.25) {
+          badge.textContent = 'ANGLE MORT : ORTHOGONAL';
+          badge.className = 'absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-mono font-bold shadow-md bg-amber-500 text-white';
+        } else if (dot > 0) {
+          badge.textContent = 'DEVANT : REPÉRÉ';
+          badge.className = 'absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-mono font-bold shadow-md bg-rose-500 text-white';
+        } else {
+          badge.textContent = 'DANS LE DOS : CACHÉ';
+          badge.className = 'absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-mono font-bold shadow-md bg-cyan-600 text-white';
+        }
+
+        // Mesures panneau droit
+        document.getElementById('valNormU').textContent = normU.toFixed(2);
+        document.getElementById('valNormV').textContent = normV.toFixed(2);
+        document.getElementById('valAngleDeg').textContent = `${absDeg.toFixed(1)}°`;
+        document.getElementById('valCos').textContent = cosT.toFixed(3);
+        document.getElementById('valDot').textContent = (dot >= 0 ? '+' : '') + dot.toFixed(2);
+        document.getElementById('valCoordsUV').textContent = `u(${ux.toFixed(2)} ; ${uy.toFixed(2)}) · v(${vx.toFixed(2)} ; ${vy.toFixed(2)})`;
+        document.getElementById('valCoordsCalc').textContent = `xx' + yy' = ${(ux * vx + uy * vy).toFixed(2)}`;
+      } else {
+        // Mode B : Éclairage 3D (Loi de Lambert), n = (1, 0) unitaire, L unitaire
+        const nx = 1, ny = 0;
+        const lx = cosT, ly = sinT;
+        const dot = nx * lx + ny * ly;
+        const intensity = Math.max(0, dot);
+        const pct = Math.round(intensity * 100);
+
+        // Mur vertical en x = cx, luminosité dynamique
+        const wallBright = Math.round(35 + intensity * 220);
+        ctx.fillStyle = `rgb(${wallBright}, ${Math.round(wallBright * 0.92)}, ${Math.round(wallBright * 0.65)})`;
+        ctx.fillRect(cx - 16, cy - 3.2 * scale, 16, 6.4 * scale);
+        ctx.strokeStyle = isDark ? '#94a3b8' : '#334155';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx - 16, cy - 3.2 * scale, 16, 6.4 * scale);
+
+        const rVis = 3.2 * scale;
+        const pxN = cx + rVis, pyN = cy;
+        const pxL = cx + lx * rVis, pyL = cy - ly * rVis;
+
+        // Halo lampe
+        const lampGrad = ctx.createRadialGradient(pxL, pyL, 4, pxL, pyL, 38);
+        lampGrad.addColorStop(0, 'rgba(250, 204, 21, 0.85)');
+        lampGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = lampGrad;
+        ctx.beginPath(); ctx.arc(pxL, pyL, 38, 0, Math.PI * 2); ctx.fill();
+
+        // Vecteurs n et L
+        drawArrow(ctx, cx, cy, pxN, pyN, '#06b6d4', 3.2);
+        drawArrow(ctx, cx, cy, pxL, pyL, '#f59e0b', 3.2);
+
+        ctx.fillStyle = '#06b6d4';
+        ctx.font = 'bold 13px "Space Grotesk", sans-serif';
+        ctx.fillText('n (Normale)', pxN - 25, pyN + 20);
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.arc(pxL, pyL, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText('L (Lampe)', pxL + 12, pyL - 8);
+
+        const badge = document.getElementById('labStatusBadge');
+        badge.textContent = pct > 0 ? `ÉCLAIRÉ À ${pct} %` : 'À L\'OMBRE (0 %)';
+        badge.className = 'absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-mono font-bold shadow-md ' +
+          (pct > 0 ? 'bg-amber-500 text-white' : 'bg-slate-700 text-slate-200');
+
+        document.getElementById('valNormU').textContent = '1.00';
+        document.getElementById('valNormV').textContent = '1.00';
+        document.getElementById('valAngleDeg').textContent = `${absDeg.toFixed(1)}°`;
+        document.getElementById('valCos').textContent = cosT.toFixed(3);
+        document.getElementById('valDot').textContent = (dot >= 0 ? '+' : '') + dot.toFixed(3);
+        document.getElementById('valLambertPct').textContent = `${pct} %`;
+        document.getElementById('lambertBar').style.width = `${pct}%`;
+        document.getElementById('valCoordsUV').textContent = `n(1.00 ; 0.00) · L(${lx.toFixed(2)} ; ${ly.toFixed(2)})`;
+        document.getElementById('valCoordsCalc').textContent = `xx' + yy' = ${dot.toFixed(3)}`;
+      }
+    }
+
+    function updateLabFromPointer(clientX, clientY) {
+      const canvas = document.getElementById('labMainCanvas');
+      const r = canvas.getBoundingClientRect();
+      const cx = r.width * 0.45, cy = r.height * 0.54;
+      const scale = Math.min(r.width, r.height) / 10.5;
+      const dx = (clientX - r.left - cx) / scale;
+      const dy = -(clientY - r.top - cy) / scale;
+      playerAngleRad = Math.atan2(dy, dx);
+      if (labMode === 'infiltration') {
+        playerDist = Math.max(1.2, Math.min(4.6, Math.hypot(dx, dy)));
+      }
+      const deg = Math.round(playerAngleRad * 180 / Math.PI);
+      document.getElementById('labAngleSlider').value = deg;
+      document.getElementById('labAngleVal').textContent = `${deg}°`;
+      drawLabMain();
+    }
+
+    const labCanvasEl = document.getElementById('labMainCanvas');
+    labCanvasEl.addEventListener('pointerdown', (e) => {
+      isDraggingLab = true;
+      labCanvasEl.setPointerCapture?.(e.pointerId);
+      updateLabFromPointer(e.clientX, e.clientY);
+    });
+    labCanvasEl.addEventListener('pointermove', (e) => {
+      if (isDraggingLab) updateLabFromPointer(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointerup', () => { isDraggingLab = false; });
+
+    /* ------------------------------------------------------------
+       5. SLIDE 5 — PROJETÉ ORTHOGONAL (2 CAS)
+       ------------------------------------------------------------ */
+    function setProjCase(c) {
+      const is1 = c === 1;
+      document.getElementById('projSvg1').classList.toggle('hidden', !is1);
+      document.getElementById('projSvg2').classList.toggle('hidden', is1);
+      document.getElementById('projFormula1').classList.toggle('hidden', !is1);
+      document.getElementById('projFormula2').classList.toggle('hidden', is1);
+      document.getElementById('projBtn1').className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors ' +
+        (is1 ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300');
+      document.getElementById('projBtn2').className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors ' +
+        (!is1 ? 'bg-rose-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300');
+    }
+
+    /* ------------------------------------------------------------
+       6. SLIDE 6 — MINI-CALCULATEUR DE VECTEURS
+       ------------------------------------------------------------ */
+    function updateCalc() {
+      const ux = parseFloat(document.getElementById('inUx').value) || 0;
+      const uy = parseFloat(document.getElementById('inUy').value) || 0;
+      const vx = parseFloat(document.getElementById('inVx').value) || 0;
+      const vy = parseFloat(document.getElementById('inVy').value) || 0;
+
+      const dot = ux * vx + uy * vy;
+      const nu = Math.hypot(ux, uy);
+      const nv = Math.hypot(vx, vy);
+
+      document.getElementById('calcDetailLine').textContent = `u·v = (${ux})×(${vx}) + (${uy})×(${vy}) = ${Number(dot.toFixed(4))}`;
+      document.getElementById('calcNormsLine').textContent = `||u|| = ${nu.toFixed(3)} · ||v|| = ${nv.toFixed(3)}`;
+
+      if (nu > 0 && nv > 0) {
+        const c = Math.max(-1, Math.min(1, dot / (nu * nv)));
+        const deg = Math.acos(c) * 180 / Math.PI;
+        const orthTxt = Math.abs(dot) < 1e-9 ? ' (Orthogonaux !)' : '';
+        document.getElementById('calcAngleLine').textContent = `cos(u,v) = ${c.toFixed(4)} → angle = ${deg.toFixed(1)}°${orthTxt}`;
+      } else {
+        document.getElementById('calcAngleLine').textContent = 'Vecteur nul : angle non défini';
+      }
+
+      // Mise à jour mini-SVG (mise à l'échelle dans [-5, 5])
+      const maxC = Math.max(5, Math.abs(ux), Math.abs(uy), Math.abs(vx), Math.abs(vy));
+      const s = 5 / maxC;
+      document.getElementById('svgVecU').setAttribute('x2', (ux * s).toFixed(2));
+      document.getElementById('svgVecU').setAttribute('y2', (-uy * s).toFixed(2));
+      document.getElementById('svgVecV').setAttribute('x2', (vx * s).toFixed(2));
+      document.getElementById('svgVecV').setAttribute('y2', (-vy * s).toFixed(2));
+    }
+
+    function setCalcPreset(ux, uy, vx, vy) {
+      document.getElementById('inUx').value = ux;
+      document.getElementById('inUy').value = uy;
+      document.getElementById('inVx').value = vx;
+      document.getElementById('inVy').value = vy;
+      updateCalc();
+    }
+    ['inUx', 'inUy', 'inVx', 'inVy'].forEach(id => document.getElementById(id).addEventListener('input', updateCalc));
+
+    /* ------------------------------------------------------------
+       7. SLIDE 8 — DÉFI FLASH & CONSOLE PYTHON SIMULÉE
+       ------------------------------------------------------------ */
+    function toggleFlashCard(card) {
+      card.querySelector('.flash-ans').classList.toggle('hidden');
+    }
+
+    const PY_CODE = `from math import sqrt, acos, pi
+
+def produit_scalaire(x, y, xp, yp):
+    return x * xp + y * yp
+
+def angle(x, y, xp, yp):
+    p = produit_scalaire(x, y, xp, yp)
+    n = sqrt(x**2 + y**2) * sqrt(xp**2 + yp**2)
+    return acos(p / n) * 180 / pi`;
+
+    function copyPythonCode() {
+      const ta = document.createElement('textarea');
+      ta.value = PY_CODE;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const btn = document.getElementById('copyPyBtn');
+      btn.textContent = 'Copié ✓';
+      setTimeout(() => { btn.textContent = 'Copier le code'; }, 1500);
+    }
+
+    function runPyTest(x, y, xp, yp, mode) {
+      const out = document.getElementById('pyConsoleOut');
+      const p = x * xp + y * yp;
+      if (mode === 'ps') {
+        out.textContent = `>>> produit_scalaire(${x}, ${y}, ${xp}, ${yp})\n${p}`;
+      } else {
+        const n = Math.sqrt(x * x + y * y) * Math.sqrt(xp * xp + yp * yp);
+        const deg = Math.acos(Math.max(-1, Math.min(1, p / n))) * 180 / Math.PI;
+        out.textContent = `>>> angle(${x}, ${y}, ${xp}, ${yp})\n${deg}\n# (arrondi flottant proche de ${Math.round(deg)}°)`;
+      }
+    }
+
+    function runCustomPy() {
+      const out = document.getElementById('pyConsoleOut');
+      const p = 2 * (-1) + 1 * 2;
+      const n = Math.sqrt(5) * Math.sqrt(5);
+      const deg = Math.acos(p / n) * 180 / Math.PI;
+      out.textContent = `>>> produit_scalaire(2, 1, -1, 2)\n${p}\n>>> angle(2, 1, -1, 2)\n${deg}°  # Vecteurs orthogonaux !`;
+    }
+
+    /* ------------------------------------------------------------
+       8. INITIALISATION
+       ------------------------------------------------------------ */
+    window.addEventListener('resize', () => {
+      if (currentSlide === 0) drawHeroRadar();
+      if (currentSlide === 3) drawLabMain();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMath(document.body);
+      updateCalc();
+      goToSlide(0);
+      animateHero();
+    });
+    window.addEventListener('load', () => renderMath(document.body));
+  </script>
+</body>
+</html>
