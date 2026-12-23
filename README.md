@@ -43,3 +43,10 @@ $$
 Téléchargez ou clonez le dépôt, puis ouvrez directement `index.html` dans n'importe quel navigateur moderne (Firefox, Chrome, Edge, Safari).
 
 *(Une connexion Internet est uniquement nécessaire pour charger les polices Google Fonts, Tailwind CSS et KaTeX via CDN.)*
+---
+
+## Modifier la page
+
+`styles.css` contient les classes Tailwind compilées. Après l'ajout d'une classe nouvelle dans `index.html`, le reconstruire :
+
+    npx tailwindcss@3.4.17 -c outils/tailwind.config.js -i outils/styles-source.css -o styles.css --minify
